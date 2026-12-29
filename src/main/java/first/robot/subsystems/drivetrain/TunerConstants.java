@@ -119,7 +119,7 @@ public class TunerConstants {
     private static final Voltage kSteerFrictionVoltage = Volts.of(0.2);
     private static final Voltage kDriveFrictionVoltage = Volts.of(0.2);
 
-    public static final SwerveDrivetrainConstants kDrivetrainConstants = new SwerveDrivetrainConstants()
+    public static final SwerveDrivetrainConstants<Pigeon2Configuration> kDrivetrainConstants = new SwerveDrivetrainConstants<Pigeon2Configuration>()
             .withNetwork(kCANBus)
             .withPigeonId(kPigeonId)
             .withPigeonConfigs(pigeonConfigs);
@@ -238,7 +238,7 @@ public class TunerConstants {
          * @param modules               Constants for each specific module
          */
         public TunerSwerveDrivetrain(
-            SwerveDrivetrainConstants drivetrainConstants,
+            SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
             SwerveModuleConstants<?, ?, ?>... modules
         ) {
             super(
@@ -261,7 +261,7 @@ public class TunerConstants {
          * @param modules                 Constants for each specific module
          */
         public TunerSwerveDrivetrain(
-            SwerveDrivetrainConstants drivetrainConstants,
+            SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
             double odometryUpdateFrequency,
             SwerveModuleConstants<?, ?, ?>... modules
         ) {
@@ -291,7 +291,7 @@ public class TunerConstants {
          * @param modules                   Constants for each specific module
          */
         public TunerSwerveDrivetrain(
-            SwerveDrivetrainConstants drivetrainConstants,
+            SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants,
             double odometryUpdateFrequency,
             Matrix<N3, N1> odometryStandardDeviation,
             Matrix<N3, N1> visionStandardDeviation,

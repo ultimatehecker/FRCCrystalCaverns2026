@@ -19,6 +19,7 @@ import org.wpilib.units.measure.Voltage;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -56,7 +57,7 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
 
     private final Map<Integer, ModuleInputUpdater> moduleInputUpdaters = new HashMap<>();
 
-    public DrivetrainIOHardware(RobotState robotState, SwerveDrivetrainConstants drivetrainConstants, @SuppressWarnings("unchecked") SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>... moduleConstants) {
+    public DrivetrainIOHardware(RobotState robotState, SwerveDrivetrainConstants<Pigeon2Configuration> drivetrainConstants, @SuppressWarnings("unchecked") SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>... moduleConstants) {
         super(TalonFX::new, TalonFX::new, CANcoder::new, Pigeon2::new, drivetrainConstants, moduleConstants);
         this.robotState = robotState;
 

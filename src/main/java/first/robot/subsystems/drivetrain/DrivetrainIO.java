@@ -1,6 +1,8 @@
 package first.robot.subsystems.drivetrain;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
+
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -10,6 +12,7 @@ import first.minolib.vision.FieldPoseEstimation;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+@GenerateBlank
 public interface DrivetrainIO {
     @AutoLog
     public class DrivetrainIOInputs extends SwerveDriveState {

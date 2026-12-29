@@ -10,6 +10,7 @@ import org.wpilib.system.RobotController;
 
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.Pigeon2Configuration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -33,7 +34,7 @@ public class DrivetrainIOSimulation extends DrivetrainIOHardware {
         simulatedRobotState.addFieldToRobot(swerveDriveState.Pose);
     };
 
-    public DrivetrainIOSimulation(RobotState robotState, SimulatedRobotState simulatedRobotState, SwerveDrivetrainConstants constants, @SuppressWarnings("unchecked") SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>... moduleConstants) {
+    public DrivetrainIOSimulation(RobotState robotState, SimulatedRobotState simulatedRobotState, SwerveDrivetrainConstants<Pigeon2Configuration> constants, @SuppressWarnings("unchecked") SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>... moduleConstants) {
         super(robotState, constants, moduleConstants);
 
         this.simulatedRobotState = simulatedRobotState;

@@ -48,6 +48,9 @@ public class Drivetrain implements Mechanism {
     private static final TunableDouble rotMaxVelocity = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Velocity", DrivetrainConstants.kRotationalHolonomicMaxVelocity);
     private static final TunableDouble rotMaxAcceleration = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Acceleration", DrivetrainConstants.kRotationalHolonomicMaxAcceleration);
 
+    private static final ProfiledPIDController translationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.0, 0.0));
+    private static final ProfiledPIDController rotationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.0, 0.0));
+
     private final ModuleIOInputsAutoLogged[] moduleInputs = new ModuleIOInputsAutoLogged[] { 
         new ModuleIOInputsAutoLogged(), 
         new ModuleIOInputsAutoLogged(), 
@@ -131,25 +134,11 @@ public class Drivetrain implements Mechanism {
 
     public Command driveToPose(Supplier<Pose2d> targetSupplier, Supplier<Pose2d> robotSupplier) {
         return run(coroutine -> {
-            ProfiledPIDController translationController = new ProfiledPIDController(
-                drivekP.get(),
-                drivekI.get(),
-                drivekD.get(),
-                new TrapezoidProfile.Constraints(
-                    driveMaxVelocity.get(),
-                    driveMaxAcceleration.get()
-                )
-            );
+            translationController.setPID(drivekP.get(), drivekI.get(), drivekD.get());
+            translationController.setConstraints(new TrapezoidProfile.Constraints(driveMaxVelocity.get(), driveMaxAcceleration.get()));
 
-            ProfiledPIDController rotationController = new ProfiledPIDController(
-                rotkP.get(),
-                rotkI.get(),
-                rotkD.get(),
-                new TrapezoidProfile.Constraints(
-                    rotMaxVelocity.get(),
-                    rotMaxAcceleration.get()
-                )
-            );
+            rotationController.setPID(rotkP.get(), rotkI.get(), rotkD.get());
+            rotationController.setConstraints(new TrapezoidProfile.Constraints(rotMaxVelocity.get(), rotMaxAcceleration.get()));
 
             rotationController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -187,7 +176,7 @@ public class Drivetrain implements Mechanism {
                 currentPose = robotSupplier.get();
 
                 translationError = targetPose.minus(currentPose).getTranslation();
-                directionToTarget = translationError.getAngle().get();
+                directionToTarget = translationError.getAngle().orElse(Rotation2d.ZERO);
 
                 double translationOutput = translationController.calculate(translationError.getNorm(), 0.0);
                 double rotationOutput = rotationController.calculate(currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
