@@ -4,14 +4,15 @@ package first.minolib.hardware;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.CANBus.CANBusStatus;
 
-import first.minolib.advantagekit.LoggedTunableNumber;
 import first.minolib.hardware.io.CANBusInputsAutoLogged;
 
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.driverstation.Alert;
-import org.wpilib.driverstation.Alert.Level;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.filter.Debouncer.DebounceType;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 
 /**
  * The MinoCANBus class represents a CAN bus interface for the robot. It provides functionality to
@@ -51,7 +52,7 @@ public class MinoCANBus {
 
     private final CANBusInputsAutoLogged inputs = new CANBusInputsAutoLogged();
 
-    private final LoggedTunableNumber kCANTimeoutThreshold;
+    private final TunableDouble kCANTimeoutThreshold;
     private final Debouncer canbusConnectedDebouncer;
     private final Alert canbusErrorAlert;
 
@@ -89,10 +90,10 @@ public class MinoCANBus {
     public MinoCANBus(final CANBusLane canbusLane) {
         this.canbusName = canbusLane.getBusName();
         loggingName = "Inputs/CANBus [" + canbusLane.getBusNumber() + "]";
-        canBus = new CANBus(this.canbusName, "./logs/example.hoot");
+        canBus = new CANBus(this.canbusName);
 
-        kCANTimeoutThreshold = new LoggedTunableNumber("CoreControl/CANBus [" + canbusLane.getBusNumber() + "] Timeout", 0.5);
-        canbusConnectedDebouncer = new Debouncer(kCANTimeoutThreshold.get(), DebounceType.kRising);
+        kCANTimeoutThreshold = Tunables.addDouble("CoreControl/CANBus [" + canbusLane.getBusNumber() + "] Timeout", 0.5);
+        canbusConnectedDebouncer = new Debouncer(kCANTimeoutThreshold.get(), DebounceType.RISING);
         canbusErrorAlert = new Alert("CAN error detected on " + canbusLane.getBusName() + ", robot may not be controllable.", Level.HIGH);
     }
 
@@ -109,7 +110,7 @@ public class MinoCANBus {
 
         Logger.processInputs(loggingName, inputs);
 
-        if (kCANTimeoutThreshold.hasChanged(hashCode())) {
+        if (kCANTimeoutThreshold.hasChanged()) {
             canbusConnectedDebouncer.setDebounceTime(kCANTimeoutThreshold.get());
         }
 

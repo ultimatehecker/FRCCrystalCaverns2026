@@ -16,18 +16,19 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import first.minolib.advantagekit.LoggedTracer;
-import first.minolib.advantagekit.LoggedTunableNumber;
 import first.minolib.vision.FieldPoseEstimation;
 import first.robot.RobotState;
 import first.robot.constants.ControllerConstants;
 import first.robot.constants.DrivetrainConstants;
 
-public class Drivetrain extends Mechanism {
+public class Drivetrain implements Mechanism {
     private final RobotState robotState;
 
     private final DrivetrainIO io;
@@ -35,17 +36,17 @@ public class Drivetrain extends Mechanism {
 
     private final String[] moduleNames = {"Drivetrain/FL", "Drivetrain/FR", "Drivetrain/BL", "Drivetrain/BR"};
 
-    private static final LoggedTunableNumber drivekP = new LoggedTunableNumber("Drivetrain/DriveToPose/Drive/kP", DrivetrainConstants.kDriveHolonomickP);
-    private static final LoggedTunableNumber drivekI = new LoggedTunableNumber("Drivetrain/DriveToPose/Drive/kI", DrivetrainConstants.kDriveHolonomickI);
-    private static final LoggedTunableNumber drivekD = new LoggedTunableNumber("Drivetrain/DriveToPose/Drive/kD", DrivetrainConstants.kDriveHolonomickD);
-    private static final LoggedTunableNumber driveMaxVelocity = new LoggedTunableNumber("Drivetrain/DriveToPose/Drive/Max Velocity", DrivetrainConstants.kDriveHolonomicMaxVelocity);
-    private static final LoggedTunableNumber driveMaxAcceleration = new LoggedTunableNumber("Drivetrain/DriveToPose/Drive/Max Acceleration", DrivetrainConstants.kDriveHolonomicMaxAcceleration);
+    private static final TunableDouble drivekP = Tunables.addDouble("Drivetrain/DriveToPose/Drive/kP", DrivetrainConstants.kDriveHolonomickP);
+    private static final TunableDouble drivekI = Tunables.addDouble("Drivetrain/DriveToPose/Drive/kI", DrivetrainConstants.kDriveHolonomickI);
+    private static final TunableDouble drivekD = Tunables.addDouble("Drivetrain/DriveToPose/Drive/kD", DrivetrainConstants.kDriveHolonomickD);
+    private static final TunableDouble driveMaxVelocity = Tunables.addDouble("Drivetrain/DriveToPose/Drive/Max Velocity", DrivetrainConstants.kDriveHolonomicMaxVelocity);
+    private static final TunableDouble driveMaxAcceleration = Tunables.addDouble("Drivetrain/DriveToPose/Drive/Max Acceleration", DrivetrainConstants.kDriveHolonomicMaxAcceleration);
 
-    private static final LoggedTunableNumber rotkP = new LoggedTunableNumber("Drivetrain/DriveToPose/Rotation/kP", DrivetrainConstants.kRotationalHolonomickP);
-    private static final LoggedTunableNumber rotkI = new LoggedTunableNumber("Drivetrain/DriveToPose/Rotation/kI", DrivetrainConstants.kRotationalHolonomickI);
-    private static final LoggedTunableNumber rotkD = new LoggedTunableNumber("Drivetrain/DriveToPose/Rotation/kD", DrivetrainConstants.kRotationalHolonomickD);
-    private static final LoggedTunableNumber rotMaxVelocity = new LoggedTunableNumber("Drivetrain/DriveToPose/Rotation/Max Velocity", DrivetrainConstants.kRotationalHolonomicMaxVelocity);
-    private static final LoggedTunableNumber rotMaxAcceleration = new LoggedTunableNumber("Drivetrain/DriveToPose/Rotation/Max Acceleration", DrivetrainConstants.kRotationalHolonomicMaxAcceleration);
+    private static final TunableDouble rotkP = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/kP", DrivetrainConstants.kRotationalHolonomickP);
+    private static final TunableDouble rotkI = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/kI", DrivetrainConstants.kRotationalHolonomickI);
+    private static final TunableDouble rotkD = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/kD", DrivetrainConstants.kRotationalHolonomickD);
+    private static final TunableDouble rotMaxVelocity = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Velocity", DrivetrainConstants.kRotationalHolonomicMaxVelocity);
+    private static final TunableDouble rotMaxAcceleration = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Acceleration", DrivetrainConstants.kRotationalHolonomicMaxAcceleration);
 
     private final ModuleIOInputsAutoLogged[] moduleInputs = new ModuleIOInputsAutoLogged[] { 
         new ModuleIOInputsAutoLogged(), 
@@ -157,7 +158,7 @@ public class Drivetrain extends Mechanism {
             ChassisVelocities currentSpeeds = inputs.Velocity;
 
             Translation2d translationError = targetPose.minus(currentPose).getTranslation();
-            Rotation2d directionToTarget = translationError.getAngle();
+            Rotation2d directionToTarget = translationError.getAngle().get();
 
             double velocityTowardTarget = currentSpeeds.vx * directionToTarget.getCos() + currentSpeeds.vy * directionToTarget.getSin();
 
@@ -165,20 +166,20 @@ public class Drivetrain extends Mechanism {
             rotationController.reset(currentPose.getRotation().getRadians(), currentSpeeds.omega);
 
             while (true) {
-                 if (drivekP.hasChanged(hashCode()) || drivekI.hasChanged(hashCode()) || drivekD.hasChanged(hashCode())) {
+                 if (drivekP.hasChanged() || drivekI.hasChanged() || drivekD.hasChanged()) {
                     translationController.setPID(drivekP.get(), drivekI.get(), drivekD.get());
                 }
 
-                if (rotkP.hasChanged(hashCode()) || rotkI.hasChanged(hashCode()) || rotkD.hasChanged(hashCode())) {
+                if (rotkP.hasChanged() || rotkI.hasChanged() || rotkD.hasChanged()) {
                     rotationController.setPID(rotkP.get(), rotkI.get(), rotkD.get());
                 }
 
-                if (driveMaxVelocity.hasChanged(hashCode()) || driveMaxAcceleration.hasChanged(hashCode())) {
+                if (driveMaxVelocity.hasChanged() || driveMaxAcceleration.hasChanged()) {
                     translationController.setConstraints(
                             new TrapezoidProfile.Constraints(driveMaxVelocity.get(), driveMaxAcceleration.get()));
                 }
 
-                if (rotMaxVelocity.hasChanged(hashCode()) || rotMaxAcceleration.hasChanged(hashCode())) {
+                if (rotMaxVelocity.hasChanged() || rotMaxAcceleration.hasChanged()) {
                     rotationController.setConstraints(new TrapezoidProfile.Constraints(rotMaxVelocity.get(), rotMaxAcceleration.get()));
                 }
 
@@ -186,7 +187,7 @@ public class Drivetrain extends Mechanism {
                 currentPose = robotSupplier.get();
 
                 translationError = targetPose.minus(currentPose).getTranslation();
-                directionToTarget = translationError.getAngle();
+                directionToTarget = translationError.getAngle().get();
 
                 double translationOutput = translationController.calculate(translationError.getNorm(), 0.0);
                 double rotationOutput = rotationController.calculate(currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
@@ -258,7 +259,7 @@ public class Drivetrain extends Mechanism {
         double velocityY = magnitudeY * DrivetrainConstants.kMaximumLinearVelocityMetersPerSecond;
         double velocityTheta = magnitudeTheta * DrivetrainConstants.kMaximumRotationalVelocityRadiansPerSecond;
 
-        Rotation2d skewCompensationFactor = Rotation2d.fromRadians(robotState.getLatestMeasuredRobotRelativeChassisSpeeds().omega * -0.03);
+        Rotation2d skewCompensationFactor = Rotation2d.fromRadians(robotState.getLatestMeasuredRobotRelativeChassisVelocities().omega * -0.03);
         Rotation2d heading = robotState.getLatestFieldToRobot().getValue().getRotation();
 
         return new ChassisVelocities(velocityX, velocityY, velocityTheta)

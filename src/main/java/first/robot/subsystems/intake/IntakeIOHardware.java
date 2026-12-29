@@ -14,7 +14,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularAcceleration;
 import org.wpilib.units.measure.AngularVelocity;
@@ -94,9 +94,9 @@ public class IntakeIOHardware implements IntakeIO {
 
     @Override
     public void updateInputs(IntakeIOInputs inputs) {
-        inputs.positionRadians = Units.rotationsToRadians(position.getValueAsDouble());
-        inputs.velocityRadiansPerSecond = Units.rotationsToRadians(velocity.getValueAsDouble());
-        inputs.accelerationRadiansPerSecond2 = Units.rotationsToRadians(acceleration.getValueAsDouble());
+        inputs.positionRadians = UnitConversions.rotationsToRadians(position.getValueAsDouble());
+        inputs.velocityRadiansPerSecond = UnitConversions.rotationsToRadians(velocity.getValueAsDouble());
+        inputs.accelerationRadiansPerSecond2 = UnitConversions.rotationsToRadians(acceleration.getValueAsDouble());
         inputs.statorCurrentAmperes = statorCurrent.getValueAsDouble();
         inputs.supplyCurrentAmperes = supplyCurrent.getValueAsDouble();
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();

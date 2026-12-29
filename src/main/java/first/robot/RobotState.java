@@ -23,7 +23,7 @@ public class RobotState {
 
     public RobotState(final Consumer<FieldPoseEstimation> visionEsimateConsumer) {
         this.visionEstimateConsumer = visionEsimateConsumer;
-        fieldToRobot.addSample(0.0, Pose2d.kZero);
+        fieldToRobot.addSample(0.0, Pose2d.ZERO);
         driveYawAngularVelocity.addSample(0.0, 0.0);
     }
 
@@ -31,13 +31,13 @@ public class RobotState {
 
     private double visionConfidence = 0.0;
     private double lastUsedVisionEstimateTimestamp = 0.0;
-    private Pose2d lastUsedVisionPoseEstimate = Pose2d.kZero;
+    private Pose2d lastUsedVisionPoseEstimate = Pose2d.ZERO;
 
-    private ChassisVelocities measuredRobotRelativeChassisSpeeds = new ChassisVelocities();
-    private ChassisVelocities measuredFieldRelativeChassisSpeeds = new ChassisVelocities();
-    private ChassisVelocities desiredRobotRelativeChassisSpeeds = new ChassisVelocities();
-    private ChassisVelocities desiredFieldRelativeChassisSpeeds = new ChassisVelocities();
-    private ChassisVelocities fusedFieldRelativeChassisSpeeds = new ChassisVelocities();
+    private ChassisVelocities measuredRobotRelativeChassisVelocities = new ChassisVelocities();
+    private ChassisVelocities measuredFieldRelativeChassisVelocities = new ChassisVelocities();
+    private ChassisVelocities desiredRobotRelativeChassisVelocities = new ChassisVelocities();
+    private ChassisVelocities desiredFieldRelativeChassisVelocities = new ChassisVelocities();
+    private ChassisVelocities fusedFieldRelativeChassisVelocities = new ChassisVelocities();
 
     private int iteration = 0;
 
@@ -134,10 +134,10 @@ public class RobotState {
         double rollAngularPostiion,
         double accelerationX,
         double accelerationY,
-        ChassisVelocities measuredRobotRelativeChassisSpeeds,
-        ChassisVelocities measuredFieldRelativeChassisSpeeds,
-        ChassisVelocities desiredRobotRelativeChassisSpeeds,
-        ChassisVelocities desiredFieldRelativeChassisSpeeds,
+        ChassisVelocities measuredRobotRelativeChassisVelocities,
+        ChassisVelocities measuredFieldRelativeChassisVelocities,
+        ChassisVelocities desiredRobotRelativeChassisVelocities,
+        ChassisVelocities desiredFieldRelativeChassisVelocities,
         ChassisVelocities fusedFieldRelativeChasssisSpeeds
     ) {
         driveYawAngularVelocity.addSample(timestamp, yawAngularVelocity);
@@ -149,11 +149,11 @@ public class RobotState {
         driveAccelerationX.addSample(timestamp, accelerationX);
         driveAccelerationY.addSample(timestamp, accelerationY);
 
-        this.measuredRobotRelativeChassisSpeeds = measuredRobotRelativeChassisSpeeds;
-        this.measuredFieldRelativeChassisSpeeds = measuredFieldRelativeChassisSpeeds;
-        this.desiredRobotRelativeChassisSpeeds = desiredRobotRelativeChassisSpeeds;
-        this.desiredFieldRelativeChassisSpeeds = desiredFieldRelativeChassisSpeeds;
-        this.fusedFieldRelativeChassisSpeeds = fusedFieldRelativeChasssisSpeeds;
+        this.measuredRobotRelativeChassisVelocities = measuredRobotRelativeChassisVelocities;
+        this.measuredFieldRelativeChassisVelocities = measuredFieldRelativeChassisVelocities;
+        this.desiredRobotRelativeChassisVelocities = desiredRobotRelativeChassisVelocities;
+        this.desiredFieldRelativeChassisVelocities = desiredFieldRelativeChassisVelocities;
+        this.fusedFieldRelativeChassisVelocities = fusedFieldRelativeChasssisSpeeds;
     }
 
     public Map.Entry<Double, Pose2d> getLatestFieldToRobot() {
@@ -162,9 +162,9 @@ public class RobotState {
 
     public Pose2d getPredictedFieldToRobot(double lookaheadTimesSeconds) {
         var potentiallyFieldToRobot = getLatestFieldToRobot();
-        Pose2d fieldToRobot = potentiallyFieldToRobot == null ? Pose2d.kZero : potentiallyFieldToRobot.getValue();
+        Pose2d fieldToRobot = potentiallyFieldToRobot == null ? Pose2d.ZERO : potentiallyFieldToRobot.getValue();
 
-        var dt = getLatestMeasuredRobotRelativeChassisSpeeds();
+        var dt = getLatestMeasuredRobotRelativeChassisVelocities();
         dt = dt.times(lookaheadTimesSeconds);
 
         return fieldToRobot.plus(new Twist2d(dt.vx, dt.vy, dt.omega).exp());
@@ -174,29 +174,29 @@ public class RobotState {
         return fieldToRobot.getSample(timestamp);
     }
 
-    public ChassisVelocities getLatestMeasuredRobotRelativeChassisSpeeds() {
-        return measuredRobotRelativeChassisSpeeds;
+    public ChassisVelocities getLatestMeasuredRobotRelativeChassisVelocities() {
+        return measuredRobotRelativeChassisVelocities;
     }
 
-    public ChassisVelocities getLatestMeasuredFieldRelativeChassisSpeeds() {
-        return measuredFieldRelativeChassisSpeeds;
+    public ChassisVelocities getLatestMeasuredFieldRelativeChassisVelocities() {
+        return measuredFieldRelativeChassisVelocities;
     }
 
-    public ChassisVelocities getLatestDesiredRobotRelativeChassisSpeeds() {
-        return desiredRobotRelativeChassisSpeeds;
+    public ChassisVelocities getLatestDesiredRobotRelativeChassisVelocities() {
+        return desiredRobotRelativeChassisVelocities;
     }
 
-    public ChassisVelocities getLatestDesiredFieldRelativeChassisSpeeds() {
-        return desiredFieldRelativeChassisSpeeds;
+    public ChassisVelocities getLatestDesiredFieldRelativeChassisVelocities() {
+        return desiredFieldRelativeChassisVelocities;
     }
 
-    public ChassisVelocities getLatestFusedFieldRelativeChassisSpeeds() {
-        return fusedFieldRelativeChassisSpeeds;
+    public ChassisVelocities getLatestFusedFieldRelativeChassisVelocities() {
+        return fusedFieldRelativeChassisVelocities;
     }
 
     public ChassisVelocities getLatestFusedRobotRelativeChassisSpeed() {
-        var speeds = getLatestMeasuredRobotRelativeChassisSpeeds();
-        speeds.omega = getLatestFusedFieldRelativeChassisSpeeds().omega;
+        var speeds = getLatestMeasuredRobotRelativeChassisVelocities();
+        speeds.omega = getLatestFusedFieldRelativeChassisVelocities().omega;
 
         return speeds;
     }
@@ -219,7 +219,7 @@ public class RobotState {
             return getMaxAbsoluteValueInRange(driveYawAngularVelocity, minTime, maxTime);
         }
 
-        return Optional.of(measuredRobotRelativeChassisSpeeds.omega);
+        return Optional.of(measuredRobotRelativeChassisVelocities.omega);
     }
 
     public Optional<Double> getMaximumAbsoluteDrivePitchAngularVelocityInRange(double minTime, double maxTime) {
@@ -278,10 +278,10 @@ public class RobotState {
         if (this.driveAccelerationY.getInternalBuffer().lastEntry() != null) {
             Logger.recordOutput("RobotState/AccelerationY", this.driveAccelerationY.getInternalBuffer().lastEntry().getValue());
         }
-        Logger.recordOutput("RobotState/DesiredChassisSpeedFieldFrame", getLatestDesiredFieldRelativeChassisSpeeds());
-        Logger.recordOutput("RobotState/DesiredChassisSpeedRobotFrame", getLatestDesiredRobotRelativeChassisSpeeds());
-        Logger.recordOutput("RobotState/MeasuredChassisSpeedFieldFrame", getLatestMeasuredFieldRelativeChassisSpeeds());
-        Logger.recordOutput("RobotState/MeasuredChassisSpeedRobotFrame", getLatestMeasuredRobotRelativeChassisSpeeds());
-        Logger.recordOutput("RobotState/FusedChassisSpeedFieldFrame", getLatestFusedFieldRelativeChassisSpeeds());
+        Logger.recordOutput("RobotState/DesiredChassisSpeedFieldFrame", getLatestDesiredFieldRelativeChassisVelocities());
+        Logger.recordOutput("RobotState/DesiredChassisSpeedRobotFrame", getLatestDesiredRobotRelativeChassisVelocities());
+        Logger.recordOutput("RobotState/MeasuredChassisSpeedFieldFrame", getLatestMeasuredFieldRelativeChassisVelocities());
+        Logger.recordOutput("RobotState/MeasuredChassisSpeedRobotFrame", getLatestMeasuredRobotRelativeChassisVelocities());
+        Logger.recordOutput("RobotState/FusedChassisSpeedFieldFrame", getLatestFusedFieldRelativeChassisVelocities());
     }
 }

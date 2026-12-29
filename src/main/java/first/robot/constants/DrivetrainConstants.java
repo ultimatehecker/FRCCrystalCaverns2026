@@ -9,7 +9,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.units.measure.MomentOfInertia;
 
 import first.minolib.math.MathUtility;
@@ -101,9 +101,9 @@ public class DrivetrainConstants {
         }
 
         /* These are temporary for now, the actual offsets will be computed when other subsystems are further programmed (these are good temp)*/
-        public static final double kLowerClassifierBumperGap = Units.inchesToMeters(6.0);
-        public static final double kUpperClassifierBumperGap = Units.inchesToMeters(12.0);
-        public static final double kJewelryBumperGap = Units.inchesToMeters(6.0);
+        public static final double kLowerClassifierBumperGap = UnitConversions.inchesToMeters(6.0);
+        public static final double kUpperClassifierBumperGap = UnitConversions.inchesToMeters(12.0);
+        public static final double kJewelryBumperGap = UnitConversions.inchesToMeters(6.0);
 
         private static final double kCaveCircumradius = FieldConstants.kBlueCaveOrigin.getDistance(FieldConstants.kBlueCaveVertices[0]);
         private static final double kCaveApothem = kCaveCircumradius * Math.cos(Math.PI / 8.0);
@@ -124,7 +124,7 @@ public class DrivetrainConstants {
             };
 
             return Arrays.stream(referencePoints)
-                .map(referencePoint -> referencePoint.minus(FieldConstants.kBlueCaveOrigin).getAngle())
+                .map(referencePoint -> referencePoint.minus(FieldConstants.kBlueCaveOrigin).getAngle().get())
                 .toList();
         }
 
@@ -163,7 +163,7 @@ public class DrivetrainConstants {
             double jewelryRadiusAlongX = FieldConstants.kCenterOrigin.getDistance(FieldConstants.kJewelryVertices[0]);
             double jewelryCenterToRobotCenter = jewelryRadiusAlongX + kJewelryBumperGap + (kBumperLengthX / 2.0);
 
-            Pose2d blueAlignmentPose = new Pose2d(FieldConstants.kCenterOrigin.getX() - jewelryCenterToRobotCenter, FieldConstants.kFieldWidth / 2.0, Rotation2d.kZero);
+            Pose2d blueAlignmentPose = new Pose2d(FieldConstants.kCenterOrigin.getX() - jewelryCenterToRobotCenter, FieldConstants.kFieldWidth / 2.0, Rotation2d.ZERO);
 
             return getPoseForAlliance(blueAlignmentPose, isRedAlliance);
         }

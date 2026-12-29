@@ -7,7 +7,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.Timer;
 import org.wpilib.units.measure.Angle;
 import org.wpilib.units.measure.AngularVelocity;
@@ -21,6 +21,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.Pigeon2;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
@@ -32,7 +33,7 @@ import first.minolib.phoenix.PhoenixUtility;
 import first.minolib.vision.FieldPoseEstimation;
 import first.robot.RobotState;
 
-public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements DrivetrainIO {
+public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder, Pigeon2> implements DrivetrainIO {
     private RobotState robotState;
     private final String[] moduleNames = {"Drivetrain/FL", "Drivetrain/FR", "Drivetrain/BL", "Drivetrain/BR"};
     private String[][] outputNames;
@@ -56,7 +57,7 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
     private final Map<Integer, ModuleInputUpdater> moduleInputUpdaters = new HashMap<>();
 
     public DrivetrainIOHardware(RobotState robotState, SwerveDrivetrainConstants drivetrainConstants, @SuppressWarnings("unchecked") SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>... moduleConstants) {
-        super(TalonFX::new, TalonFX::new, CANcoder::new, drivetrainConstants, moduleConstants);
+        super(TalonFX::new, TalonFX::new, CANcoder::new, Pigeon2::new, drivetrainConstants, moduleConstants);
         this.robotState = robotState;
 
         for (int i = 0; i < moduleNames.length; i++) {
@@ -112,7 +113,7 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
 
                 moduleInputs.steerConnected = BaseStatusSignal.isAllGood(steerVelocity, steerSupplyCurrent, steerStatorCurrent, steerAppliedVoltage, steerTemperature);
                 moduleInputs.steerPosition = drivetrainInputs.ModuleVelocities[moduleIndex].angle;
-                moduleInputs.steerVelocityRadiansPerSecond = Units.rotationsToRadians(steerVelocity.getValueAsDouble());
+                moduleInputs.steerVelocityRadiansPerSecond = UnitConversions.rotationsToRadians(steerVelocity.getValueAsDouble());
                 moduleInputs.steerSupplyCurrentAmperes = steerSupplyCurrent.getValueAsDouble();
                 moduleInputs.steerStatorCurrentAmperes = steerStatorCurrent.getValueAsDouble();
                 moduleInputs.steerAppliedVoltage = steerAppliedVoltage.getValueAsDouble();
@@ -120,16 +121,16 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
             });
         }
 
-        pitch = getPigeon2().getPitch();
-        roll = getPigeon2().getRoll();
+        pitch = getPigeon().getPitch();
+        roll = getPigeon().getRoll();
 
-        angularYawVelocity = getPigeon2().getAngularVelocityZWorld();
-        angularPitchVelocity = getPigeon2().getAngularVelocityYWorld();
-        angularRollVelocity = getPigeon2().getAngularVelocityXWorld();
+        angularYawVelocity = getPigeon().getAngularVelocityZWorld();
+        angularPitchVelocity = getPigeon().getAngularVelocityYWorld();
+        angularRollVelocity = getPigeon().getAngularVelocityXWorld();
 
-        accelerationX = getPigeon2().getAccelerationX();
-        accelerationY = getPigeon2().getAccelerationY();
-        accelerationZ = getPigeon2().getAccelerationZ();
+        accelerationX = getPigeon().getAccelerationX();
+        accelerationY = getPigeon().getAccelerationY();
+        accelerationZ = getPigeon().getAccelerationZ();
 
         BaseStatusSignal.setUpdateFrequencyForAll(250.0, pitch, roll, angularYawVelocity, angularPitchVelocity, angularRollVelocity, accelerationX, accelerationY, accelerationZ);
         PhoenixUtility.registerSignals(CANBusLane.S0, pitch, roll, angularYawVelocity, angularPitchVelocity, angularRollVelocity, accelerationX, accelerationY, accelerationZ);
@@ -139,38 +140,38 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
     public void updateInputs(DrivetrainIOInputs drivetrainInputs, ModuleIOInputs... moduleInputs) {
         drivetrainInputs.fromSwerveDriveState(this.getState());
 
-        drivetrainInputs.yawVelocityRadiansPerSecond = Units.degreesToRadians(angularYawVelocity.getValueAsDouble());
+        drivetrainInputs.yawVelocityRadiansPerSecond = UnitConversions.degreesToRadians(angularYawVelocity.getValueAsDouble());
         drivetrainInputs.yawAccelerationRadiansPerSecond2 = accelerationZ.getValueAsDouble() * 9.8067;
 
         for (int i = 0; i < moduleNames.length; i++) {
             moduleInputUpdaters.get(i).update(moduleInputs[i], drivetrainInputs);
         }
 
-        ChassisVelocities measuredRobotRelativeChassisSpeeds = getKinematics().toChassisVelocities(drivetrainInputs.ModuleVelocities);
-        ChassisVelocities measuredFieldRelativeChassisSpeeds = measuredRobotRelativeChassisSpeeds.toFieldRelative(drivetrainInputs.Pose.getRotation());
-        ChassisVelocities desiredRobotRelativeChassisSpeeds = getKinematics().toChassisVelocities(drivetrainInputs.ModuleTargets);
-        ChassisVelocities desiredFieldRelativeChassisSpeeds = desiredRobotRelativeChassisSpeeds.toFieldRelative(drivetrainInputs.Pose.getRotation());
+        ChassisVelocities measuredRobotRelativeChassisVelocities = getKinematics().toChassisVelocities(drivetrainInputs.ModuleVelocities);
+        ChassisVelocities measuredFieldRelativeChassisVelocities = measuredRobotRelativeChassisVelocities.toFieldRelative(drivetrainInputs.Pose.getRotation());
+        ChassisVelocities desiredRobotRelativeChassisVelocities = getKinematics().toChassisVelocities(drivetrainInputs.ModuleTargets);
+        ChassisVelocities desiredFieldRelativeChassisVelocities = desiredRobotRelativeChassisVelocities.toFieldRelative(drivetrainInputs.Pose.getRotation());
  
-        ChassisVelocities fusedFieldRelativeChassisSpeeds = new ChassisVelocities(
-            measuredFieldRelativeChassisSpeeds.vx,
-            measuredFieldRelativeChassisSpeeds.vy,
+        ChassisVelocities fusedFieldRelativeChassisVelocities = new ChassisVelocities(
+            measuredFieldRelativeChassisVelocities.vx,
+            measuredFieldRelativeChassisVelocities.vy,
             drivetrainInputs.yawVelocityRadiansPerSecond
         );
 
         robotState.addDriveMotionMeasurements(
             Timer.getMonotonicTimestamp(),
             drivetrainInputs.yawVelocityRadiansPerSecond,
-            Units.degreesToRadians(angularPitchVelocity.getValueAsDouble()),
-            Units.degreesToRadians(angularRollVelocity.getValueAsDouble()),
-            Units.degreesToRadians(pitch.getValueAsDouble()),
-            Units.degreesToRadians(roll.getValueAsDouble()),
+            UnitConversions.degreesToRadians(angularPitchVelocity.getValueAsDouble()),
+            UnitConversions.degreesToRadians(angularRollVelocity.getValueAsDouble()),
+            UnitConversions.degreesToRadians(pitch.getValueAsDouble()),
+            UnitConversions.degreesToRadians(roll.getValueAsDouble()),
             accelerationX.getValueAsDouble(),
             accelerationY.getValueAsDouble(),
-            desiredRobotRelativeChassisSpeeds,
-            desiredFieldRelativeChassisSpeeds,
-            measuredRobotRelativeChassisSpeeds,
-            measuredFieldRelativeChassisSpeeds,
-            fusedFieldRelativeChassisSpeeds
+            desiredRobotRelativeChassisVelocities,
+            desiredFieldRelativeChassisVelocities,
+            measuredRobotRelativeChassisVelocities,
+            measuredFieldRelativeChassisVelocities,
+            fusedFieldRelativeChassisVelocities
         );
     }
 
@@ -184,7 +185,7 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
             outputNames = new String[4][5];
             for (int i = 0; i < getModules().length; i++) {
                 outputNames[i] = new String[5];
-                outputNames[i][0] = moduleNames[i] + " /Absolute Encoder Angle";
+                outputNames[i][0] = moduleNames[i] + " /Absolute QuadratureEncoder Angle";
                 outputNames[i][1] = moduleNames[i] + " /Steering Angle";
                 outputNames[i][2] = moduleNames[i] + " /Target Steering Angle";
                 outputNames[i][3] = moduleNames[i] + " /Drive Velocity";
@@ -212,7 +213,7 @@ public class DrivetrainIOHardware extends SwerveDrivetrain<TalonFX, TalonFX, CAN
 
     @Override
     public void resetRotation() {
-        this.resetRotation(robotState.isRedAlliance() ? Rotation2d.k180deg : Rotation2d.kZero);
+        this.resetRotation(robotState.isRedAlliance() ? Rotation2d.k180deg : Rotation2d.ZERO);
     }
 
     @Override

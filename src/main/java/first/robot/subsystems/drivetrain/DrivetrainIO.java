@@ -18,6 +18,10 @@ public interface DrivetrainIO {
 
         public double[] steerRatesRadiansPerSecond = new double[4];
 
+        public DrivetrainIOInputs() {
+            super(4);
+        }
+
         public void fromSwerveDriveState(SwerveDriveState state) {
             this.Pose = state.Pose;
             this.RawHeading = state.RawHeading;
@@ -40,7 +44,7 @@ public interface DrivetrainIO {
         public double driveTemperatureCelsius = 0.0;
 
         public boolean steerConnected = false;
-        public Rotation2d steerPosition = Rotation2d.kZero;
+        public Rotation2d steerPosition = Rotation2d.ZERO;
         public double steerVelocityRadiansPerSecond = 0.0;
         public double steerStatorCurrentAmperes = 0.0;
         public double steerSupplyCurrentAmperes = 0.0;

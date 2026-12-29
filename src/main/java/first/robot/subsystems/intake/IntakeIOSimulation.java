@@ -1,14 +1,8 @@
 package first.robot.subsystems.intake;
 
-import static org.wpilib.units.Units.KilogramSquareMeters;
-
-import org.wpilib.math.jni.LinearSystemUtilJNI;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemUtil;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.MathUtil;
 import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.simulation.LinearSystemSim;
 
 import first.Constants;
 import first.minolib.math.MathUtility;
@@ -23,7 +17,7 @@ public class IntakeIOSimulation implements IntakeIO {
     public IntakeIOSimulation() {
         gearbox = IntakeConstants.kSimulatedGearbox;
         simulation = new DCMotorSim(
-            Models.singleJointedArmFromPhysicalConstants(
+            Models.angularPositionFromPhysicalConstants(
                 gearbox,
                 IntakeConstants.kMOI,
                 IntakeConstants.kMotorReduction
@@ -39,7 +33,7 @@ public class IntakeIOSimulation implements IntakeIO {
         inputs.velocityRadiansPerSecond = simulation.getAngularVelocity();
         inputs.appliedVoltage = appliedVoltage;
         inputs.statorCurrentAmperes = gearbox.getCurrent(simulation.getTorque());
-        inputs.supplyCurrentAmperes = simulation.getCurrentDraw();
+        inputs.supplyCurrentAmperes = simulation.getSupplyCurrent();
         inputs.temperatureCelsius = 0.0;
         inputs.temperatureFault = false;
 
@@ -54,7 +48,7 @@ public class IntakeIOSimulation implements IntakeIO {
 
     @Override
     public void setVelocity(double velocity) {
-        
+
     }
 
     @Override

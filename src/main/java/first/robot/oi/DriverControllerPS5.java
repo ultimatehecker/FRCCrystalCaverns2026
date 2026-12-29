@@ -1,19 +1,19 @@
 package first.robot.oi;
 
 import org.wpilib.command3.Trigger;
-import org.wpilib.command3.button.CommandNiDsPS5Controller;
+import org.wpilib.command3.button.CommandLogitechF310Controller;
 
 import first.robot.Robot;
 import first.robot.constants.ControllerConstants;
 
 public class DriverControllerPS5 implements DriverControllerIO {
-    private final CommandNiDsPS5Controller controller;
+    private final CommandLogitechF310Controller controller;
 
     public DriverControllerPS5() {
         if (Robot.isSimulation()) {
-            controller = new CommandNiDsPS5Controller(ControllerConstants.kDriverControllerPort); //TODO: Change to simulated controller at a later date
+            controller = new CommandLogitechF310Controller(ControllerConstants.kDriverControllerPort); //TODO: Change to simulated controller at a later date
         } else {
-            controller = new CommandNiDsPS5Controller(ControllerConstants.kDriverControllerPort);
+            controller = new CommandLogitechF310Controller(ControllerConstants.kDriverControllerPort);
         }
     }
 
@@ -39,11 +39,11 @@ public class DriverControllerPS5 implements DriverControllerIO {
 
     @Override
     public Trigger resetGyro() {
-        return controller.touchpad(); //TODO: Fix these buttons
+        return controller.back(); //TODO: Fix these buttons
     }
 
     @Override
     public Trigger toggleDrivingMode() {
-        return controller.PS(); //TODO: Fix these buttons
+        return controller.start(); //TODO: Fix these buttons
     }
 }

@@ -1,7 +1,7 @@
 package first;
 
-import org.wpilib.driverstation.Alert;
-import org.wpilib.driverstation.Alert.Level;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 import org.wpilib.framework.RobotBase;
 
 import first.minolib.hardware.MinoCANBus;

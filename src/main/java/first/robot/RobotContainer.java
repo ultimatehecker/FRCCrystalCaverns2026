@@ -80,7 +80,7 @@ public class RobotContainer {
 
     controller = buildDriverController();
     
-    DriverStationBackend.silenceJoystickConnectionWarning(Robot.isSimulation());
+    DriverStationBackend.silenceJoystickConnectionAlert(Robot.isSimulation());
     configureButtonBindings();
   }
 

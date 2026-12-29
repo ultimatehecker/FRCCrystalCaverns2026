@@ -9,7 +9,7 @@ public class SimulatedRobotState {
     private final RobotContainer robotContainer;
     private double lastTimestamp = 0.0;
 
-    private Pose2d fieldToRobotSimulatedTruth = Pose2d.kZero;
+    private Pose2d fieldToRobotSimulatedTruth = Pose2d.ZERO;
 
     public SimulatedRobotState(RobotContainer robotContainer) {
         this.robotContainer = robotContainer;

@@ -10,20 +10,20 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 
 public class FieldConstants {
-    public static final double kFieldLength = Units.inchesToMeters(648);
-    public static final double kFieldWidth = Units.inchesToMeters(324);
+    public static final double kFieldLength = UnitConversions.inchesToMeters(648);
+    public static final double kFieldWidth = UnitConversions.inchesToMeters(324);
 
-    public static final Pose2d kCenter = new Pose2d(kFieldLength / 2.0, FieldConstants.kFieldWidth / 2.0, Rotation2d.kZero);
+    public static final Pose2d kCenter = new Pose2d(kFieldLength / 2.0, FieldConstants.kFieldWidth / 2.0, Rotation2d.ZERO);
     public static final Translation2d kCenterOrigin = kCenter.getTranslation();
 
-    public static final Pose2d kFirstRedCrystalStartingPose = kCenter.transformBy(new Transform2d(6.669830, -2.771845, Rotation2d.kZero));
-    public static final Pose2d kFirstBlueCrystalStartingPose = kCenter.transformBy(new Transform2d(-6.669830, -2.771845, Rotation2d.kZero));
+    public static final Pose2d kFirstRedCrystalStartingPose = kCenter.transformBy(new Transform2d(6.669830, -2.771845, Rotation2d.ZERO));
+    public static final Pose2d kFirstBlueCrystalStartingPose = kCenter.transformBy(new Transform2d(-6.669830, -2.771845, Rotation2d.ZERO));
 
-    public static final Pose2d kFirstCaveCrystalStartingPose = kCenter.transformBy(new Transform2d(0, -0.762000, Rotation2d.kZero));
-    public static final Pose2d kFirstHumanPlayerCrystalStartingPose = kCenter.transformBy(new Transform2d(0, 0.762000, Rotation2d.kZero));
+    public static final Pose2d kFirstCaveCrystalStartingPose = kCenter.transformBy(new Transform2d(0, -0.762000, Rotation2d.ZERO));
+    public static final Pose2d kFirstHumanPlayerCrystalStartingPose = kCenter.transformBy(new Transform2d(0, 0.762000, Rotation2d.ZERO));
 
     public static final double kFarCrystalStagingSeparation = 1.604022; // m
     public static final double kCenterCrystalStagingSeparation = 0.889000; // m
@@ -31,20 +31,20 @@ public class FieldConstants {
     public static final Pose2d[] kCrystalStartingPositions = new Pose2d[16];
     static {
         for (int i = 0; i < 4; i++) {
-            kCrystalStartingPositions[i] = kFirstRedCrystalStartingPose.transformBy(new Transform2d(0, kFarCrystalStagingSeparation * i, Rotation2d.kZero));
+            kCrystalStartingPositions[i] = kFirstRedCrystalStartingPose.transformBy(new Transform2d(0, kFarCrystalStagingSeparation * i, Rotation2d.ZERO));
         }
         for (int i = 0; i < 4; i++) {
-            kCrystalStartingPositions[i + 4] = kFirstBlueCrystalStartingPose.transformBy(new Transform2d(0, kFarCrystalStagingSeparation * i, Rotation2d.kZero));
+            kCrystalStartingPositions[i + 4] = kFirstBlueCrystalStartingPose.transformBy(new Transform2d(0, kFarCrystalStagingSeparation * i, Rotation2d.ZERO));
         }
         for (int i = 0; i < 4; i++) {
-            kCrystalStartingPositions[i + 8] = kFirstCaveCrystalStartingPose.transformBy(new Transform2d(0, kCenterCrystalStagingSeparation * -i, Rotation2d.kZero));
+            kCrystalStartingPositions[i + 8] = kFirstCaveCrystalStartingPose.transformBy(new Transform2d(0, kCenterCrystalStagingSeparation * -i, Rotation2d.ZERO));
         }
         for (int i = 0; i < 4; i++) {
-            kCrystalStartingPositions[i + 12] = kFirstHumanPlayerCrystalStartingPose.transformBy(new Transform2d(0, kCenterCrystalStagingSeparation * i, Rotation2d.kZero));
+            kCrystalStartingPositions[i + 12] = kFirstHumanPlayerCrystalStartingPose.transformBy(new Transform2d(0, kCenterCrystalStagingSeparation * i, Rotation2d.ZERO));
         }
     }
 
-    public static final Pose2d kBlueCaveCenter = kCenter.transformBy(new Transform2d(-4.129830, 0, Rotation2d.kZero));
+    public static final Pose2d kBlueCaveCenter = kCenter.transformBy(new Transform2d(-4.129830, 0, Rotation2d.ZERO));
     public static final Translation2d kBlueCaveOrigin = kBlueCaveCenter.getTranslation();
 
     public static final Translation2d[] kBlueCaveVertices = new Translation2d[8];
@@ -84,11 +84,11 @@ public class FieldConstants {
             .map(pointAtBlue -> new Translation2d(kFieldLength - pointAtBlue.getX(), pointAtBlue.getY()))
             .toArray(Translation2d[]::new);
 
-    public static final double kLowerBranchHeight = Units.inchesToMeters(19);
-    public static final double kUpperBranchHeight = Units.inchesToMeters(32);
+    public static final double kLowerBranchHeight = UnitConversions.inchesToMeters(19);
+    public static final double kUpperBranchHeight = UnitConversions.inchesToMeters(32);
 
-    public static final Pose3d kBlueGemstoneStartingPose = new Pose3d(kBlueCaveCenter.getX(), kBlueCaveCenter.getY(), Units.inchesToMeters(32.813), Rotation3d.kZero);
-    public static final Pose3d kRedGemstoneStartingPose = new Pose3d(kFieldLength - kBlueCaveCenter.getX(), kBlueCaveCenter.getY(), Units.inchesToMeters(32.813), Rotation3d.kZero);
+    public static final Pose3d kBlueGemstoneStartingPose = new Pose3d(kBlueCaveCenter.getX(), kBlueCaveCenter.getY(), UnitConversions.inchesToMeters(32.813), Rotation3d.ZERO);
+    public static final Pose3d kRedGemstoneStartingPose = new Pose3d(kFieldLength - kBlueCaveCenter.getX(), kBlueCaveCenter.getY(), UnitConversions.inchesToMeters(32.813), Rotation3d.ZERO);
     
     public static final Translation2d[] kJewelryVertices = new Translation2d[6];
     static {
@@ -97,9 +97,9 @@ public class FieldConstants {
         }
     }
 
-    public static final double kJewelryPositionTolerance = Units.inchesToMeters(12);
-    public static final double kJewelryRotationTolerance = Units.degreesToRadians(30);
-    public static final double kJewelryMinimumZ = Units.inchesToMeters(12);
+    public static final double kJewelryPositionTolerance = UnitConversions.inchesToMeters(12);
+    public static final double kJewelryRotationTolerance = UnitConversions.degreesToRadians(30);
+    public static final double kJewelryMinimumZ = UnitConversions.inchesToMeters(12);
 
     public static final Translation2d kRedMineCornerA = new Translation2d(kFieldLength / 2.0 - 6.493848, 0);
     public static final Translation2d kBlueMineCornerA = new Translation2d(kFieldLength / 2.0 + 6.493848, 0);

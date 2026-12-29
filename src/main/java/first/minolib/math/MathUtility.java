@@ -9,7 +9,7 @@ import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
 import org.wpilib.math.util.Nat;
-import org.wpilib.math.util.Pair;
+import org.wpilib.util.Pair;
 
 /** A utility class that provides various mathematical functions and operations. */
 public class MathUtility {

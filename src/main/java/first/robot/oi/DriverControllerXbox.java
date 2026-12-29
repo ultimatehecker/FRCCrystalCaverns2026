@@ -1,19 +1,21 @@
 package first.robot.oi;
 
 import org.wpilib.command3.Trigger;
-import org.wpilib.command3.button.CommandNiDsXboxController;
+import org.wpilib.command3.button.CommandXboxController;
 
 import first.robot.Robot;
 import first.robot.constants.ControllerConstants;
 
+//TODO: Check JavaDocs, assumes that view = start and menu = back
+
 public class DriverControllerXbox implements DriverControllerIO {
-    private final CommandNiDsXboxController controller;
+    private final CommandXboxController controller;
 
     public DriverControllerXbox() {
         if (Robot.isSimulation()) {
-            controller = new CommandNiDsXboxController(ControllerConstants.kDriverControllerPort); //TODO: Change to simulated controller at a later date
+            controller = new CommandXboxController(ControllerConstants.kDriverControllerPort); //TODO: Change to simulated controller at a later date
         } else {
-            controller = new CommandNiDsXboxController(ControllerConstants.kDriverControllerPort);
+            controller = new CommandXboxController(ControllerConstants.kDriverControllerPort);
         }
     }
 
@@ -39,11 +41,11 @@ public class DriverControllerXbox implements DriverControllerIO {
 
     @Override
     public Trigger resetGyro() {
-        return controller.back().and(controller.start().negate());
+        return controller.menu().and(controller.view().negate());
     }
 
     @Override
     public Trigger toggleDrivingMode() {
-        return controller.start();
+        return controller.view();
     }
 }

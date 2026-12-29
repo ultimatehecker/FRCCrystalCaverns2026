@@ -44,6 +44,7 @@ public class Robot extends LoggedRobot {
       case REAL:
         Logger.addDataReceiver(new WPILOGWriter());
         Logger.addDataReceiver(new NT4Publisher());
+        Logger.setVendorLogDirectory("/home/systemcore/logs/"); 
         break;
       case SIM:
         Logger.addDataReceiver(new NT4Publisher());
@@ -52,7 +53,7 @@ public class Robot extends LoggedRobot {
         setUseTiming(false);
         String path = LogFileUtil.findReplayLog();
         Logger.setReplaySource(new WPILOGReader(path));
-        Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(path, "_sim")));
+        Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(path, "_sim")).withNoCompression());
         break;
     }
 
@@ -77,13 +78,13 @@ public class Robot extends LoggedRobot {
   }
 
   @Override
-  public void disabledInit() {}
+  public void disabledStart() {}
 
   @Override
   public void disabledPeriodic() {}
 
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
     autonomousCommand = robotContainer.getAutonomousCommand();
 
     if (autonomousCommand != null) {
@@ -95,7 +96,7 @@ public class Robot extends LoggedRobot {
   public void autonomousPeriodic() {}
 
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
     if (autonomousCommand != null) {
       Scheduler.getDefault().cancel(autonomousCommand);
     }
@@ -105,7 +106,7 @@ public class Robot extends LoggedRobot {
   public void teleopPeriodic() {}
 
   @Override
-  public void utilityInit() {
+  public void utilityStart() {
     Scheduler.getDefault().cancelAll();
   }
 
