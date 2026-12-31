@@ -48,8 +48,8 @@ public class Drivetrain implements Mechanism {
     private static final TunableDouble rotMaxVelocity = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Velocity", DrivetrainConstants.kRotationalHolonomicMaxVelocity);
     private static final TunableDouble rotMaxAcceleration = Tunables.addDouble("Drivetrain/DriveToPose/Rotation/Max Acceleration", DrivetrainConstants.kRotationalHolonomicMaxAcceleration);
 
-    private static final ProfiledPIDController translationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.0, 0.0));
-    private static final ProfiledPIDController rotationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.0, 0.0));
+    private static final ProfiledPIDController translationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.001, 0.001));
+    private static final ProfiledPIDController rotationController = new ProfiledPIDController(0.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.001, 0.001));
 
     private final ModuleIOInputsAutoLogged[] moduleInputs = new ModuleIOInputsAutoLogged[] { 
         new ModuleIOInputsAutoLogged(), 
