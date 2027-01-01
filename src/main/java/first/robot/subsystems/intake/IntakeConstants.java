@@ -1,4 +1,4 @@
-package first.robot.constants;
+package first.robot.subsystems.intake;
 
 import org.wpilib.math.system.DCMotor;
 
@@ -8,7 +8,7 @@ import first.minolib.hardware.MinoCANDevice;
 public class IntakeConstants {
     public static final double kMaximumRotationalVelocity = 4.2;
     public static final double kMaximumRotationalAcceleration = 6.0;
-    public static final double kMaximumRotationalJerk = 200 / 60;
+    public static final double kMaximumRotationalJerk = 200 / 60.0;
 
     public static final MinoCANDevice kMotor = new MinoCANDevice(14, Constants.kS1);
 

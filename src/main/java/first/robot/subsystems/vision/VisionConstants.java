@@ -1,4 +1,4 @@
-package first.robot.constants;
+package first.robot.subsystems.vision;
 
 public class VisionConstants {
     

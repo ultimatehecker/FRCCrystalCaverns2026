@@ -1,4 +1,4 @@
-package first.robot.constants;
+package first.robot.subsystems.drivetrain;
 
 import static org.wpilib.units.Units.KilogramSquareMeters;
 
@@ -16,7 +16,7 @@ import first.minolib.math.MathUtility;
 import first.minolib.swerve.CTRESwerveDrivetrainConstants;
 import first.minolib.swerve.SwerveModuleType;
 import first.robot.Robot;
-import first.robot.subsystems.drivetrain.TunerConstants;
+import first.robot.constants.FieldConstants;
 
 public class DrivetrainConstants {
     public static final SwerveModuleType kSwerveModuleType = SwerveModuleType.MK4N_L2;
