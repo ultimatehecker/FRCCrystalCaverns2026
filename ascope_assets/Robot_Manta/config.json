@@ -1,0 +1,14 @@
+{
+    "name": "Manta",
+    "isFTC": false,
+    "rotations": [
+        {"axis": "z", "degrees": 270}
+    ],
+    "position": [
+        0,
+        0,
+        0
+    ],
+    "cameras": [],
+    "components": []
+}
