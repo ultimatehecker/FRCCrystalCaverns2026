@@ -36,31 +36,6 @@ public class SparkUtility {
         consumer.accept(values);
     }
 
-    public static double ifOkOrDefault(
-        SparkBase spark, DoubleSupplier supplier, double defaultValue) {
-        double value = supplier.getAsDouble();
-
-        if (spark.getLastError() == REVLibError.kOk) {
-            return value;
-        } else {
-            sparkStickyFault = true;
-            return defaultValue;
-        }
-    }
-
-    public static double ifOkOrDefault(SparkBase spark, DoubleSupplier[] suppliers, Function<Double[], Double> transformer, double defaultValue) {
-        Double[] values = new Double[suppliers.length];
-        for (int i = 0; i < suppliers.length; i++) {
-            values[i] = suppliers[i].getAsDouble();
-            if (spark.getLastError() != REVLibError.kOk) {
-                sparkStickyFault = true;
-                return defaultValue;
-            }
-        }
-
-        return transformer.apply(values);
-    }
-
     public static void tryUntilOk(SparkBase spark, int maxAttempts, Supplier<REVLibError> command) {
         for (int i = 0; i < maxAttempts; i++) {
             var error = command.get();
