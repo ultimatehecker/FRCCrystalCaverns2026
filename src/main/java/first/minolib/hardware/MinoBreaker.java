@@ -12,6 +12,7 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
 
 import first.minolib.math.MathUtility;
+import lombok.Getter;
 
 public class MinoBreaker {
   static final double I_RATED = 120.0;
@@ -37,13 +38,13 @@ public class MinoBreaker {
   }
 
   private final double tripThreshold;
-  /*@Getter*/ private double damageState = 0.0;
+  @Getter private double damageState = 0.0;
 
-  MinoBreaker(double niceness) {
+  public MinoBreaker(double niceness) {
     tripThreshold = 1.0 - MathUtility.clamp(niceness, 0.0, 1.0);
   }
 
-  double calculateMaxCurrent(double budgetPeriodSecs) {
+  public double calculateMaxCurrent(double budgetPeriodSecs) {
     double remaining = tripThreshold - damageState;
     if (remaining <= 0.0) {
       return 0.0;
@@ -63,7 +64,7 @@ public class MinoBreaker {
     return Math.exp(logInverseTripTimeMap.get(Math.log(requiredTripTime))) * I_RATED;
   }
 
-  void update(double current) {
+  public void update(double current) {
     double dt = Constants.LOOP_PERIOD;
     double normalizedI = current / I_RATED;
 
@@ -83,7 +84,7 @@ public class MinoBreaker {
   }
 
   /** Returns the interpolated trip time for the given normalized current. */
-  static double getTripTime(double normalizedI) {
+  private double getTripTime(double normalizedI) {
     return Math.exp(logTripTimeMap.get(Math.log(Math.max(normalizedI, 1.0))));
   }
 }
