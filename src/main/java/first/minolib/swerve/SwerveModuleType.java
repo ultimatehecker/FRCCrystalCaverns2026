@@ -17,9 +17,15 @@ public enum SwerveModuleType {
     MK4I_L1(GearRatio.MK4I_L1, false, GearRatio.MK4I_STEERING, true),
     MK4I_L2(GearRatio.MK4I_L2, false, GearRatio.MK4I_STEERING, true),
     MK4I_L3(GearRatio.MK4I_L3, false, GearRatio.MK4I_STEERING, true),
-    MK4N_L1(GearRatio.MK4I_L1, false, GearRatio.MK4N_STEERING, true),
-    MK4N_L2(GearRatio.MK4I_L2, false, GearRatio.MK4N_STEERING, true),
-    MK4N_L3(GearRatio.MK4I_L3, false, GearRatio.MK4N_STEERING, true);
+    MK4N_L1(GearRatio.MK4N_L1, false, GearRatio.MK4N_STEERING, true),
+    MK4N_L2(GearRatio.MK4N_L2, false, GearRatio.MK4N_STEERING, true),
+    MK4N_L3(GearRatio.MK4N_L3, false, GearRatio.MK4N_STEERING, true),
+    MK5I_R1(GearRatio.MK5_R1, false, GearRatio.MK5I_STEERING, false),
+    MK5I_R2(GearRatio.MK5_R2, false, GearRatio.MK5I_STEERING, false),
+    MK5I_R3(GearRatio.MK5_R3, false, GearRatio.MK5I_STEERING, false),
+    MK5N_R1(GearRatio.MK5_R1, false, GearRatio.MK5N_STEERING, false),
+    MK5N_R2(GearRatio.MK5_R2, false, GearRatio.MK5N_STEERING, false),
+    MK5N_R3(GearRatio.MK5_R3, false, GearRatio.MK5N_STEERING, false);
 
     private double driveReduction;
     private boolean driveInverted;
@@ -91,9 +97,19 @@ public enum SwerveModuleType {
         public static final double MK4I_L2 = (50.0 / 14.0) * (17.0 / 27.0) * (45.0 / 15.0);
         public static final double MK4I_L3 = (50.0 / 14.0) * (16.0 / 28.0) * (45.0 / 15.0);
 
+        public static final double MK4N_L1 = (50.0 / 16.0) * (19.0 / 25.0) * (45.0 / 15.0);
+        public static final double MK4N_L2 = (50.0 / 16.0) * (17.0 / 27.0) * (45.0 / 15.0);
+        public static final double MK4N_L3 = (50.0 / 16.0) * (16.0 / 28.0) * (45.0 / 15.0);
+
+        public static final double MK5_R1 = (54.0 / 12.0) * (25.0 / 24.0) * (30.0 / 15.0);
+        public static final double MK5_R2 = (54.0 / 14.0) * (25.0 / 24.0) * (30.0 / 15.0);
+        public static final double MK5_R3 = (54.0 / 16.0) * (25.0 / 24.0) * (30.0 / 15.0);
+
         public static final double MK3_STEERING = (32.0 / 15.0) * (60.0 / 10.0);
         public static final double MK4_STEERING = (32.0 / 15.0) * (60.0 / 10.0);
         public static final double MK4I_STEERING = (50.0 / 14.0) * (60.0 / 10.0);
         public static final double MK4N_STEERING = (50.0 / 16.0) * (60.0 / 10.0);
+        public static final double MK5I_STEERING = (52.0 / 14.0) * (48.0 / 7.0);
+        public static final double MK5N_STEERING = (41.0 / 11.0) * (48.0 / 7.0);
     }
 }
