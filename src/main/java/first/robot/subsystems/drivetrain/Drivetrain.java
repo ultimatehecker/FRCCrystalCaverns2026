@@ -26,7 +26,6 @@ import first.minolib.advantagekit.LoggedTracer;
 import first.minolib.vision.FieldPoseEstimation;
 import first.robot.RobotState;
 import first.robot.constants.ControllerConstants;
-import first.robot.constants.DrivetrainConstants;
 
 public class Drivetrain implements Mechanism {
     private final RobotState robotState;
@@ -164,8 +163,7 @@ public class Drivetrain implements Mechanism {
                 }
 
                 if (driveMaxVelocity.hasChanged() || driveMaxAcceleration.hasChanged()) {
-                    translationController.setConstraints(
-                            new TrapezoidProfile.Constraints(driveMaxVelocity.get(), driveMaxAcceleration.get()));
+                    translationController.setConstraints(new TrapezoidProfile.Constraints(driveMaxVelocity.get(), driveMaxAcceleration.get()));
                 }
 
                 if (rotMaxVelocity.hasChanged() || rotMaxAcceleration.hasChanged()) {
