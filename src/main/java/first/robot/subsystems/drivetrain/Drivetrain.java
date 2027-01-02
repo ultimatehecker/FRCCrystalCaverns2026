@@ -23,6 +23,7 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import first.minolib.advantagekit.LoggedTracer;
+import first.minolib.energy.EnergyMonitor;
 import first.minolib.vision.FieldPoseEstimation;
 import first.robot.RobotState;
 import first.robot.constants.ControllerConstants;
@@ -86,6 +87,9 @@ public class Drivetrain implements Mechanism {
     private boolean isFieldCentric = true;
     private boolean fieldCentricPreviousState = false;
 
+    private double totalDriveCurrent = 0.0;
+    private double totalSteerCurrent = 0.0;
+
     public Drivetrain(RobotState robotState, DrivetrainIO io) {
         this.robotState = robotState;
         this.io = io;
@@ -99,7 +103,22 @@ public class Drivetrain implements Mechanism {
 
         for (int i = 0; i < moduleInputs.length; i++) {
             Logger.processInputs(moduleNames[i], moduleInputs[i]);
+            totalDriveCurrent += moduleInputs[i].driveConnected ? moduleInputs[i].driveSupplyCurrentAmperes : 0.0;
+            totalSteerCurrent += moduleInputs[i].steerConnected ? moduleInputs[i].steerSupplyCurrentAmperes : 0.0;
         }
+
+        EnergyMonitor.getInstance().reportCurrentUsage(
+            "Drivetrain/Drive",
+            totalDriveCurrent
+        );
+
+        EnergyMonitor.getInstance().reportCurrentUsage(
+            "Drivetrain/Steer",
+            totalSteerCurrent
+        );
+
+        totalDriveCurrent = 0.0;
+        totalSteerCurrent = 0.0;
 
         Logger.processInputs("Drivetrain", inputs);
         LoggedTracer.record("DrivetrainPeriodic");

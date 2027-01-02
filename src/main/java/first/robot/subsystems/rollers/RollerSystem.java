@@ -8,6 +8,7 @@ import org.wpilib.math.filter.Debouncer.DebounceType;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
 
+import first.minolib.energy.EnergyMonitor;
 import first.robot.Robot;
 import first.robot.subsystems.rollers.RollerSystemIO.RollerSystemIOControlState;
 import first.robot.subsystems.rollers.RollerSystemIO.RollerSystemIOOutputs;
@@ -64,6 +65,19 @@ public class RollerSystem {
         disconnected.set(!motorConnectedDebouncer.calculate(inputs.isMotorConnected));
         followerDisconnected.set(!followerMotorConnectedDebouncer.calculate(inputs.isFollowerConnected));
         temperatureFault.set(inputs.isTemperatureFaulted);
+
+        if (inputs.hasFollower) {
+            EnergyMonitor.getInstance().reportCurrentUsage(
+                name,
+                inputs.isMotorConnected ? inputs.supplyCurrent : 0.0,
+                inputs.isFollowerConnected ? inputs.followerSupplyCurrent : 0.0
+            );
+        } else {
+            EnergyMonitor.getInstance().reportCurrentUsage(
+                name,
+                inputs.isMotorConnected ? inputs.supplyCurrent : 0.0
+            );
+        }
 
         if (Robot.isDisabled()) {
             outputs.state = RollerSystemIOControlState.BRAKE;
