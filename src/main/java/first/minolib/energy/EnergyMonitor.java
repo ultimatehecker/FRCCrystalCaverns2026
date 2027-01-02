@@ -41,7 +41,7 @@ public class EnergyMonitor {
     private final Debouncer breakerDamageDebouncer = new Debouncer(0.5, DebounceType.BOTH);
 
     private EnergyMonitor() {
-        energyLogger.setSystemcoreCurrent(systemcoreCurrentEstimateAmps);
+        energyLogger.setSystemCoreCurrent(systemcoreCurrentEstimateAmps);
     }
 
     public void reportCurrentUsage(String key, double... supplyAmps) {

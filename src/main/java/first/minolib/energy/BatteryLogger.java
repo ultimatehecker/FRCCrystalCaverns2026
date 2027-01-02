@@ -9,14 +9,13 @@ import first.Constants;
 
 import lombok.Setter;
 
-/** Class for logging current, power, and energy usage. */
 public class BatteryLogger {
     private double totalCurrent = 0.0;
     private double totalPower = 0.0;
     private double totalEnergy = 0.0;
 
     @Setter private double batteryVoltage = 12.6;
-    @Setter private double systemcoreCurrent = 0.0;
+    @Setter private double systemCoreCurrent = 0.0;
 
     private Map<String, Double> subsytemCurrents = new HashMap<>();
     private Map<String, Double> subsytemPowers = new HashMap<>();
@@ -56,7 +55,7 @@ public class BatteryLogger {
     }
 
     public void periodicAfterScheduler() {
-        reportCurrentUsage("Controls/SystemCore", systemcoreCurrent);
+        reportCurrentUsage("Controls/SystemCore", systemCoreCurrent);
         reportCurrentUsage("Controls/CANcoders", 0.05 * 4);
         reportCurrentUsage("Controls/Pigeon", 0.04);
         reportCurrentUsage("Controls/CANivore", 0.03);
